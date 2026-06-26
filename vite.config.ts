@@ -6,10 +6,26 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Port **5200** matches startbusinessltd-ui `environment.templateUrls.cozyCornerMotel` and
+// sb-operation-service seed `routingUri` `/landing/cozy-corner-motel` (shell iframe origin).
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    server: {
+      port: 5200,
+      strictPort: true,
+      proxy: {
+        "/api": {
+          target: "http://localhost:8013",
+          changeOrigin: true,
+          secure: false,
+        },
+      },
+    },
+    preview: { port: 5200, strictPort: true },
   },
 });
